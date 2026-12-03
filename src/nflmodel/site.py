@@ -560,8 +560,10 @@ def _prop_value(player, key: str, *, places: int = 1, percent: bool = False) -> 
 
 def _player_intelligence(player) -> str:
     info = getattr(player, "intelligence", {})
-    if not info:
+    override = (getattr(player, "scheme_context", None) or {}).get("matchup_override") or {}
+    if not info and not override.get("multipliers"):
         return ""
+    info = info or {}
     lines = [f"Current team stint: {info.get('current_stint_games', 0)} games; "
              f"opportunity variation over {info.get('stability_window_games', 0)} appearances: "
              f"{info.get('recent_opportunity_cv', 0):.0%}."]
@@ -582,6 +584,13 @@ def _player_intelligence(player) -> str:
             changes.append(f"{key.replace('_', ' ')}: {delta:+.1f} fitted adjustment")
     if changes:
         lines.append("; ".join(changes[:3]) + ".")
+    if override.get("multipliers"):
+        applied = ", ".join(f"{k.replace('_', ' ')} ×{v:.2f}"
+                            for k, v in sorted(override["multipliers"].items()))
+        lines.append(
+            f"Matchup override applied ({applied}). These are hand-entered for this "
+            "game from outside analysis, not fitted and not reproducible by any script "
+            "here. Divide by the factor to recover the model's own projection.")
     lines.extend(info.get("warnings", []))
     content = "".join(f"<p>{e(line)}</p>" for line in lines)
     return ('<details class="prop-intelligence"><summary>Role, regression &amp; process</summary>'
@@ -682,7 +691,15 @@ def _player_section(slate) -> str:
                     for field in fields
                 )
                 scheme = player.scheme_context or {}
-                if scheme:
+                # A hand-entered override writes into scheme_context too, so the
+                # presence of the dict no longer implies a scheme read -- without
+                # this check an overridden player with no scheme data rendered a
+                # fabricated "0% M / 0% Z".
+                has_scheme = any(
+                    key in scheme for key in
+                    ("expected_man_rate", "expected_zone_rate",
+                     "target_multiplier", "pass_attempt_delta"))
+                if has_scheme:
                     man = float(scheme.get("expected_man_rate") or 0.0)
                     zone = float(scheme.get("expected_zone_rate") or 0.0)
                     if position in {"RB", "WR", "TE"}:
@@ -697,6 +714,16 @@ def _player_section(slate) -> str:
                     )
                 else:
                     scheme_cell = '<td class="dim">unavailable</td>'
+                # Every projection on this row has already been scaled. Saying so
+                # on the row is the difference between a number that quietly moved
+                # and one a reader can audit.
+                override = scheme.get("matchup_override") or {}
+                if override.get("multipliers"):
+                    shown = ", ".join(
+                        f"{key.replace('_', ' ')} ×{factor:.2f}"
+                        for key, factor in sorted(override["multipliers"].items()))
+                    scheme_cell = scheme_cell[:-len("</td>")] + (
+                        f'<small class="prop-override">override {e(shown)}</small></td>')
                 primary = {"QB": "pass_attempts", "RB": "carries", "WR": "targets",
                            "TE": "targets", "K": "fg_attempts"}[position]
                 predictability = getattr(player, "predictability", {}).get(primary, {})
@@ -1690,6 +1717,7 @@ font-weight:500;text-transform:none;letter-spacing:0}
 .prop-player{min-width:205px}.prop-player .tname{gap:7px}
 .prop-role{display:block;color:var(--text-2)}
 .prop-role+small{display:block;color:var(--text-4)}
+.prop-override{display:block;margin-top:2px;color:var(--warn);font-weight:600}
 .prop-table td.num small{display:block;font-size:var(--mm-text-xs);color:var(--text-4)}
 .prop-intelligence{margin-top:6px;min-width:13rem;max-width:26rem;white-space:normal}
 .prop-intelligence summary{cursor:pointer;color:var(--text-3);white-space:normal}

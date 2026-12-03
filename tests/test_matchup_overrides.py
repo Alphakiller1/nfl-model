@@ -253,6 +253,25 @@ def test_breakdown_shelf_has_no_override_tile_for_a_normal_game(monkeypatch):
     assert "Matchup override" not in {t.label for t in group.tiles}
 
 
+def test_player_detail_explains_the_override(monkeypatch):
+    """Three deploys in a row applied an override that nothing on the page
+    mentioned. The player rows are the last surface where that was still true."""
+    from nflmodel import site
+
+    row = season._apply_player_overrides([_player()])[0]
+    html = site._player_intelligence(row)
+    assert "Matchup override applied" in html
+    assert "rushing yards" in html and "0.94" in html
+    assert "not fitted" in html
+
+
+def test_player_detail_says_nothing_for_a_normal_player():
+    from nflmodel import site
+
+    html = site._player_intelligence(_player(player_name="Isiah Pacheco"))
+    assert "Matchup override" not in html
+
+
 def test_export_stamps_zero_for_a_normal_game():
     from nflmodel import export
 
