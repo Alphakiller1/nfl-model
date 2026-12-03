@@ -221,6 +221,40 @@ def apply_to_metrics(
     return adjusted, used
 
 
+#: Keys inside a `forecast_components` entry that carry points of the forecast.
+#: `audit_consistency` requires structural_mean + opportunity_effect + rate_effect
+#: (or structural_mean + adjustment) to equal the metric within 0.015, so every
+#: one of them has to move with the metric or the published decomposition stops
+#: reconciling. Scaling them all by the same factor keeps the identity exact and
+#: leaves the opportunity/efficiency split in its original proportion.
+_COMPONENT_TERMS = ("structural_mean", "opportunity_effect", "rate_effect", "adjustment")
+
+
+def apply_to_components(components: dict, applied: dict[str, float]) -> dict:
+    """Scale a player's forecast decomposition to match overridden metrics.
+
+    `applied` is the mapping returned by `apply_to_metrics`. Metrics that were
+    not overridden are left exactly as they were.
+    """
+    if not applied or not components:
+        return dict(components or {})
+    out = dict(components)
+    for metric, factor in applied.items():
+        part = out.get(metric)
+        if not isinstance(part, dict):
+            continue
+        scaled = dict(part)
+        for term in _COMPONENT_TERMS:
+            value = scaled.get(term)
+            if isinstance(value, (int, float)):
+                scaled[term] = float(value) * float(factor)
+        # Recorded so a reader of the board can see the decomposition was
+        # rescaled by hand rather than produced at these values.
+        scaled["matchup_override_factor"] = float(factor)
+        out[metric] = scaled
+    return out
+
+
 def describe(override: MatchupOverride) -> dict:
     """The record as JSON, for the export contract and the provenance file."""
     return {

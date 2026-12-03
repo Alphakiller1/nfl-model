@@ -97,7 +97,14 @@ def _apply_player_overrides(projections):
             "multipliers": applied,
             "evidence": matchup_overrides.EVIDENCE,
         }
-        adjusted.append(replace(row, metrics=metrics, scheme_context=context))
+        # The published decomposition must keep summing to the metric, so it is
+        # rescaled by the same factors (`scripts/audit_consistency.py`).
+        components = matchup_overrides.apply_to_components(
+            getattr(row, "forecast_components", {}) or {}, applied)
+        changes: dict[str, object] = {"metrics": metrics, "scheme_context": context}
+        if components:
+            changes["forecast_components"] = components
+        adjusted.append(replace(row, **changes))
     return adjusted
 
 

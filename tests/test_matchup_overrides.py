@@ -1,12 +1,9 @@
 """The override layer must bind to real metrics, stay scoped to its own game,
 and leave the fitted number recoverable."""
 
-from dataclasses import replace
-
 import pytest
 
 from nflmodel import forecast, matchup_overrides, player_props, season
-
 
 KC_LAR = (2026, 13, "LA", "KC")
 
@@ -148,6 +145,56 @@ def test_player_override_resolves_home_and_away_the_same_way():
     out = season._apply_player_overrides([row])[0]
     assert out.metrics["carries"] == pytest.approx(23.0)
     assert "matchup_override" in out.scheme_context
+
+
+def _reconciles(component: dict, value: float) -> bool:
+    """The rule scripts/audit_consistency.py applies to every published metric."""
+    total = component.get("structural_mean", 0)
+    if "opportunity_effect" in component:
+        total += component["opportunity_effect"] + component["rate_effect"]
+    else:
+        total += component.get("adjustment", 0)
+    return abs(total - value) <= 0.015
+
+
+def test_overridden_metrics_still_reconcile_with_their_decomposition():
+    """Regression: scaling a metric without its decomposition broke the
+    post-build consistency audit with 29 failures and blocked the deploy."""
+    components = {
+        "targets": {"structural_mean": 6.0, "opportunity_effect": 2.0, "rate_effect": 2.0},
+        "receiving_yards": {"structural_mean": 40.0, "adjustment": 20.0},
+    }
+    row = _player(
+        metrics={"targets": 10.0, "receiving_yards": 60.0},
+        forecast_components=components,
+    )
+    out = season._apply_player_overrides([row])[0]
+    for metric, value in out.metrics.items():
+        part = out.forecast_components.get(metric)
+        if part:
+            assert _reconciles(part, value), f"{metric} no longer reconciles"
+
+
+def test_decomposition_scaling_preserves_the_opportunity_rate_split():
+    components = {
+        "targets": {"structural_mean": 6.0, "opportunity_effect": 2.0, "rate_effect": 2.0},
+    }
+    row = _player(metrics={"targets": 10.0}, forecast_components=components)
+    out = season._apply_player_overrides([row])[0]
+    part = out.forecast_components["targets"]
+    # 1.12 on Walker's targets, applied uniformly across the breakdown.
+    assert part["structural_mean"] == pytest.approx(6.0 * 1.12)
+    assert part["opportunity_effect"] == pytest.approx(2.0 * 1.12)
+    assert part["rate_effect"] == pytest.approx(2.0 * 1.12)
+    assert part["matchup_override_factor"] == pytest.approx(1.12)
+
+
+def test_components_untouched_for_metrics_that_were_not_overridden():
+    components = {"interceptions": {"structural_mean": 0.5, "adjustment": 0.1}}
+    row = _player(player_name="Isiah Pacheco",
+                  metrics={"interceptions": 0.6}, forecast_components=components)
+    out = season._apply_player_overrides([row])[0]
+    assert out.forecast_components["interceptions"] == components["interceptions"]
 
 
 def test_describe_marks_the_record_as_unfitted():
