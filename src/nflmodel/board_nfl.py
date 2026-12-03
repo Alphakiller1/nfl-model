@@ -258,6 +258,24 @@ def _breakdown_group(p: GameProjection) -> Group | None:
                   f"difference of the two nets. Every tile on this shelf is a term "
                   f"of one sum, and together they equal the efficiency margin."),
         ))
+    # A hand-entered adjustment sits inside the published margin but is not a
+    # term of the matrix sum, so without a tile of its own this shelf silently
+    # stops adding up to the number above it -- the exact failure the docstring
+    # calls worse than no breakdown at all.
+    override = getattr(p, "override_margin", 0.0) or 0.0
+    if override:
+        tiles.append(Tile(
+            label="Matchup override",
+            value=f"{(p.home if override > 0 else p.away)} {abs(override):.2f}",
+            state="hand-entered, not fitted",
+            tone="warnc",
+            note=("A per-game adjustment entered by hand from outside analysis. It was "
+                  "not estimated from data and no script in this repository reproduces "
+                  "it. It is inside the published model margin, so it is shown here to "
+                  "keep this shelf adding up; subtract it to recover what the matrix "
+                  "produced. Provenance and known defects are in "
+                  "reports/matchup_overrides.json."),
+        ))
     return Group(label="How the model got there", tiles=tuple(tiles), tag="breakdown",
                  market=False)
 

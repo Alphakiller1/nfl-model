@@ -1,6 +1,8 @@
 """The override layer must bind to real metrics, stay scoped to its own game,
 and leave the fitted number recoverable."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from nflmodel import forecast, matchup_overrides, player_props, season
@@ -218,6 +220,37 @@ def test_export_publishes_the_override_stamp():
     assert out["override_total"] == pytest.approx(-0.75)
     # And the fitted number stays recoverable from what is published.
     assert out["model_margin"] - out["override_margin"] == pytest.approx(2.0)
+
+
+def test_breakdown_shelf_shows_the_override_and_still_adds_up(monkeypatch):
+    """The card explains its margin as a sum of tiles. A hand-entered shift sits
+    inside the published margin but is not a matrix term, so without its own tile
+    the shelf silently stops reconciling with the number above it."""
+    from nflmodel import board_nfl
+
+    monkeypatch.setattr(board_nfl.matrix, "margin_contributions",
+                        lambda home, away: {"epa": 2.0})
+    form = SimpleNamespace(off_epa=0.1, def_epa=0.0)
+    p = _projection(home_form=form, away_form=form, neutral=True)
+    group = board_nfl._breakdown_group(season._apply_override(p))
+    labels = {t.label for t in group.tiles}
+    assert "Matchup override" in labels
+    tile = next(t for t in group.tiles if t.label == "Matchup override")
+    assert "0.75" in tile.value and tile.value.startswith("LA")
+    assert tile.tone == "warnc"
+    assert "not fitted" in tile.state
+
+
+def test_breakdown_shelf_has_no_override_tile_for_a_normal_game(monkeypatch):
+    from nflmodel import board_nfl
+
+    monkeypatch.setattr(board_nfl.matrix, "margin_contributions",
+                        lambda home, away: {"epa": 2.0})
+    form = SimpleNamespace(off_epa=0.1, def_epa=0.0)
+    p = _projection(home="BUF", away="NE", home_form=form, away_form=form,
+                    neutral=True)
+    group = board_nfl._breakdown_group(season._apply_override(p))
+    assert "Matchup override" not in {t.label for t in group.tiles}
 
 
 def test_export_stamps_zero_for_a_normal_game():
