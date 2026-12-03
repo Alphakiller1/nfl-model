@@ -128,14 +128,18 @@ _KC_LAR = MatchupOverride(
         },
         "emmett johnson": {"targets": 1.10, "receptions": 1.10, "receiving_yards": 1.10},
         # Most-targeted Chief against man over the last three games with no
-        # catch against true man in that span; Rams run man at a top-5 rate and
-        # concede in-line TE targets at a bottom-12 rate.
-        "travis kelce": {"receptions": 0.88, "receiving_yards": 0.88},
+        # catch against true man in that span. Trimmed from 0.88 after the
+        # tracking dashboard showed the Rams play man on only 33% of snaps
+        # (24th), so that sample covers a third of the game, and the Rams are
+        # merely 15th/10th against tight ends. Kelce also leads Kansas City
+        # with eight red-zone targets.
+        "travis kelce": {"receptions": 0.94, "receiving_yards": 0.94},
         # 1st in targets per route run (0.45) on under 20% of snaps, 6+ yards
         # per route run against middle-of-field-open, which the Rams run at a
         # top-5 rate. Gated entirely on a snap-share decision -- see the caveat
-        # in the provenance record.
-        "josh downs": {"targets": 1.45, "receptions": 1.45, "receiving_yards": 1.45},
+        # in the provenance record. Trimmed from 1.45: the rate rests on three
+        # games and the snap call is unknowable before kickoff.
+        "josh downs": {"targets": 1.35, "receptions": 1.35, "receiving_yards": 1.35},
         # Rams allow the fewest WR receptions and 2nd-fewest WR yards.
         "rashee rice": {"receiving_yards": 0.95},
         "xavier worthy": {"receiving_yards": 0.93},
@@ -143,11 +147,16 @@ _KC_LAR = MatchupOverride(
         # Stafford throws there at the 2nd-highest rate.
         "colby parkinson": {"targets": 1.15, "receptions": 1.15, "receiving_yards": 1.15},
         "tyler higbee": {"targets": 1.12, "receptions": 1.12, "receiving_yards": 1.12},
-        # Chiefs are worse against man-gap runs; the Rams run man gap at the
-        # 2nd-highest share and the best success rate in the NFL. Corum has
-        # out-touched and out-gained Williams in each of the last two weeks.
-        "blake corum": {"carries": 1.15, "rushing_yards": 1.18},
-        "kyren williams": {"carries": 0.92, "rushing_yards": 0.92},
+        # Cut hard from 1.15/1.18. Two analysts called Kansas City weak against
+        # man-gap runs, but the tracking dashboard has them 6th in EPA/attempt
+        # and 10th in success rate against Man/Duo -- the opposite claim. Their
+        # actual weakness is outside zone (51.9% success allowed, 30th), and
+        # the Rams' best run family is inside zone, where Kansas City is 17th.
+        # What survives is the backfield share: Corum has out-touched and
+        # out-gained Williams in each of the last two weeks.
+        "blake corum": {"carries": 1.03, "rushing_yards": 1.05},
+        # Softened with Corum, for the same reason.
+        "kyren williams": {"carries": 0.96, "rushing_yards": 0.96},
         # Kansas City allows the fewest outside-WR yards per game (~65.6) and
         # the lowest out-wide target rate in the league.
         "konata mumpfield": {"targets": 0.88, "receptions": 0.85, "receiving_yards": 0.85},

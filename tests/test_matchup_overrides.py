@@ -143,7 +143,10 @@ def test_player_override_resolves_home_and_away_the_same_way():
     row = _player(team="LA", opponent="KC", home=True, player_name="Blake Corum",
                   metrics={"carries": 20.0, "rushing_yards": 90.0})
     out = season._apply_player_overrides([row])[0]
-    assert out.metrics["carries"] == pytest.approx(23.0)
+    # Derived from the record, so retuning a multiplier does not break the test;
+    # what is under test is that the home side resolves to the same fixture.
+    factor = matchup_overrides.lookup(*KC_LAR).player_multipliers["blake corum"]["carries"]
+    assert out.metrics["carries"] == pytest.approx(20.0 * factor)
     assert "matchup_override" in out.scheme_context
 
 
