@@ -64,6 +64,11 @@ def _projection(p: forecast.GameProjection) -> dict:
         "efficiency_margin": _round(p.efficiency_margin, 2),
         "availability_margin": _round(p.availability_margin, 2),
         "availability_total": _round(p.availability_total, 2),
+        # Hand-entered adjustment, already inside model_margin/projected_total.
+        # Published so a reader can tell an overridden game from a fitted one
+        # and recover the fitted number by subtraction.
+        "override_margin": _round(p.override_margin, 2),
+        "override_total": _round(p.override_total, 2),
         "qb_out": list(p.qb_out),
         "model_margin": _round(p.model_margin, 2),
         "market_margin": _round(p.market_margin, 2),

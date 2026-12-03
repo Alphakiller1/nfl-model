@@ -203,3 +203,23 @@ def test_describe_marks_the_record_as_unfitted():
     assert described["fitted"] is False
     assert described["authority"] == matchup_overrides.OVERRIDE_AUTHORITY
     assert described["evidence"] == matchup_overrides.EVIDENCE
+
+
+def test_export_publishes_the_override_stamp():
+    """The first deploy applied the override but published no sign of it, so the
+    live board could not be told apart from a purely fitted one."""
+    from nflmodel import export
+
+    out = export._projection(season._apply_override(_projection()))
+    assert out["override_margin"] == pytest.approx(0.75)
+    assert out["override_total"] == pytest.approx(-0.75)
+    # And the fitted number stays recoverable from what is published.
+    assert out["model_margin"] - out["override_margin"] == pytest.approx(2.0)
+
+
+def test_export_stamps_zero_for_a_normal_game():
+    from nflmodel import export
+
+    out = export._projection(_projection(home="BUF", away="NE"))
+    assert out["override_margin"] == 0
+    assert out["override_total"] == 0
