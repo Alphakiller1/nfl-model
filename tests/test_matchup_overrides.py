@@ -272,6 +272,28 @@ def test_player_detail_says_nothing_for_a_normal_player():
     assert "Matchup override" not in html
 
 
+def test_headline_tiles_name_the_override():
+    """The breakdown shelf sits far below the fold. The spread and total tiles
+    are what a reader actually sees, so the override has to be legible there."""
+    from nflmodel import board_nfl
+
+    p = season._apply_override(_projection())
+    spread = board_nfl._spread_tile(p)
+    total = board_nfl._total_tile(p)
+    assert "override +0.75" in spread.state
+    assert "override -0.75" in total.state
+    assert "not fitted output" in spread.note
+    assert "not fitted output" in total.note
+
+
+def test_headline_tiles_stay_clean_for_a_normal_game():
+    from nflmodel import board_nfl
+
+    p = season._apply_override(_projection(home="BUF", away="NE"))
+    assert "override" not in board_nfl._spread_tile(p).state
+    assert "override" not in board_nfl._total_tile(p).state
+
+
 def test_export_stamps_zero_for_a_normal_game():
     from nflmodel import export
 

@@ -90,6 +90,8 @@ def _spread_tile(p: GameProjection) -> Tile:
         source = p.book_name or "nflverse consensus"
         state = (f"{source} {_handicap(p.comparison_margin, p.home, p.away)} · "
                  f"gap {p.market_gap:+.1f}")
+    if getattr(p, "override_margin", 0.0):
+        state = f"{state} · incl. override {p.override_margin:+.2f}"
     return Tile(
         label="Spread",
         value=_handicap(p.model_margin, p.home, p.away),
@@ -97,7 +99,8 @@ def _spread_tile(p: GameProjection) -> Tile:
         tone=_ACTION_TONE.get(p.action, "mut"),
         note=("Independent model margin against the exact DraftKings line when available, "
               "otherwise the nflverse benchmark. At lambda 0 the difference is an "
-              "information gap, not an edge."),
+              "information gap, not an edge. Where an override is shown, part of this "
+              "margin was entered by hand for this game and is not fitted output."),
         priced=False,
     )
 
@@ -113,13 +116,17 @@ def _total_tile(p: GameProjection) -> Tile:
         state = "league mean — no form"
     else:
         state = "model only — no market price"
+    if getattr(p, "override_total", 0.0):
+        state = f"{state} · incl. override {p.override_total:+.2f}"
     return Tile(
         label="Total",
         value=f"{p.projected_total:.1f}{star}",
         state=state,
         tone=_ACTION_TONE.get(p.action, "mut"),
         note=("Model total, shrunk 30% toward the league mean because the raw estimate is "
-              "over-dispersed. Residual SD is 13.7 points — read it as a centre of mass."),
+              "over-dispersed. Residual SD is 13.7 points — read it as a centre of mass. "
+              "Where an override is shown, part of this total was entered by hand for "
+              "this game and is not fitted output."),
         priced=False,
     )
 
