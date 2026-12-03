@@ -221,6 +221,11 @@ class GameProjection:
     # `projected_total`), published so the consistency audit can check it.
     availability_total: float = 0.0
     qb_out: tuple[str, ...] = ()
+    # Hand-entered per-game adjustment (`matchup_overrides.py`), already inside
+    # `model_margin` and `projected_total`. Non-zero means this game's numbers
+    # are NOT purely fitted output and must be excluded from backtests.
+    override_margin: float = 0.0
+    override_total: float = 0.0
     model_margin: float | None = None
     # nflverse consensus/history remains a benchmark input.  The published
     # anchor below prefers an exact-identity live sportsbook quote when present.

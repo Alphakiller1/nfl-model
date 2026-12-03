@@ -1,0 +1,80 @@
+{
+  "version": "nfl-matchup-overrides/2026.12-kc-lar",
+  "authority": "ASSERTED_MANUAL_OVERRIDE",
+  "fitted": false,
+  "entered": "2026-12-03",
+  "warning": "These numbers are judgement, not estimates. Nothing here was fitted, nothing here is reproducible by any script in scripts/, and no value here may be promoted into matrix.COEFFICIENTS or player_props.RATE_PRIORS. Exclude overridden games from any backtest via matchup_overrides.is_overridden().",
+  "games": [
+    {
+      "season": 2026,
+      "week": 13,
+      "home": "LA",
+      "away": "KC",
+      "kickoff": "2026-12-03T20:15:00-05:00",
+      "margin_shift": 0.75,
+      "total_shift": -0.75,
+      "market_at_entry": {
+        "spread": "KC -1.5 (-108)",
+        "moneyline": "KC -121 / LA +102",
+        "total": "42.5 to 43.0 depending on book",
+        "movement": "opened KC -1.5 / total 43.5, traded to KC -2.5, returned to KC -1.5"
+      },
+      "evidence_for_home_shift": [
+        "Rams 1st in EPA/play allowed on third down (-0.49), 2nd in third-down success rate allowed (32%)",
+        "54% pressure rate on third-down dropbacks; opponents 0-for-30 on third-and-10-or-longer",
+        "Chiefs missing three offensive line starters: Trey Smith (ankle, out), Jaylon Moore (ankle, out since Week 9), Josh Simmons (IR); Josh Ezeudu questionable (foot)",
+        "Rams allow 0.3 yards before contact per carry on designed runs, 2nd-fewest by any defence since 2018",
+        "Rams allow 3.3 yards per carry with Aaron Donald on the field vs 4.4 with him off",
+        "Chiefs 31st in special teams efficiency; Harrison Butker benched for Justin Tucker after a league-high eight missed field goals",
+        "Chiefs went 2-of-11 on third down at Buffalo"
+      ],
+      "evidence_against_home_shift": [
+        "Kansas City ranks 1st in the NFL in sack rate allowed; the Rams rank 20th in sack rate",
+        "Rams concede the 7th-fewest sacks at 2.0 per game and rank 24th in season-long pressure rate",
+        "Mahomes vs Cover 4 and Cover 6, the Rams' most-used shells: 65.5% completions, 8.05 YPA, 6 TD, 0 INT, 107.5 rating",
+        "Mahomes 118.5 passer rating vs man coverage; 86.3 under pressure",
+        "Mahomes releases in under 2.5 seconds against Cover 4/6, 2nd-fastest in the NFL",
+        "Chiefs tied for the most yards per carry in the NFL at 5.02, 5th-most rush yards per game at 136.0",
+        "Rams allow the 10th-highest success rate against zone runs; Kansas City has the NFL's highest zone success rate",
+        "Chiefs offensive line ranks 3rd in run-block line yards and 4th in explosive run rate (full-season, healthy-line)"
+      ],
+      "net_reasoning": "The O-line headline alone would justify a larger shift. It is cut down because the Rams' front generates pressure without converting it (20th in sack rate) against the league's best sack-avoidance offence (1st allowed), and because Mahomes' coverage splits favour him against the shells Los Angeles actually plays. The residual 0.75 points reflects third-down exposure, not a blocking mismatch.",
+      "total_reasoning": "Third-down suppression shortens Kansas City drives, and Chiefs place-kicking is unstable after the Butker-to-Tucker change. Rams receiver absences (Nacua, Adams) were already in the market when the total moved from 43.5 to 42.5, so they are not double-counted here.",
+      "players_adjusted": [
+        {"player": "Patrick Mahomes", "metrics": {"passing_yards": 0.96, "interceptions": 1.1}, "basis": "Top-5 deep-pass defence; pressure without sack conversion"},
+        {"player": "Kenneth Walker", "metrics": {"rushing_yards": 0.94, "targets": 1.12, "receptions": 1.12, "receiving_yards": 1.12}, "basis": "0.3 yards before contact allowed, but Rams concede 4th-most RB receiving yards and Mahomes targets RBs at a top-5 rate"},
+        {"player": "Emmett Johnson", "metrics": {"targets": 1.1, "receptions": 1.1, "receiving_yards": 1.1}, "basis": "Same RB receiving concession"},
+        {"player": "Travis Kelce", "metrics": {"receptions": 0.88, "receiving_yards": 0.88}, "basis": "Most-targeted Chief vs man over three games with zero catches vs true man; Rams run man at a top-5 rate and allow in-line TE targets at a bottom-12 rate"},
+        {"player": "Josh Downs", "metrics": {"targets": 1.45, "receptions": 1.45, "receiving_yards": 1.45}, "basis": "1st in targets per route run at 0.45 on under 20% of snaps; 6+ yards per route run vs MOFO, which the Rams run at a top-5 rate", "caveat": "Entirely gated on a snap-share decision. Highest-variance entry in this record."},
+        {"player": "Rashee Rice", "metrics": {"receiving_yards": 0.95}, "basis": "Rams allow fewest WR receptions, 2nd-fewest WR yards"},
+        {"player": "Xavier Worthy", "metrics": {"receiving_yards": 0.93}, "basis": "Same, plus Downs displacing target share"},
+        {"player": "Colby Parkinson", "metrics": {"targets": 1.15, "receptions": 1.15, "receiving_yards": 1.15}, "basis": "Chiefs allow the highest in-line TE target rate in the NFL; Stafford throws there at the 2nd-highest rate"},
+        {"player": "Tyler Higbee", "metrics": {"targets": 1.12, "receptions": 1.12, "receiving_yards": 1.12}, "basis": "Same, conditional on the chest scan clearing"},
+        {"player": "Blake Corum", "metrics": {"carries": 1.15, "rushing_yards": 1.18}, "basis": "Chiefs weaker vs man gap; Rams 2nd-highest man-gap share at the NFL's best man-gap success rate; Corum out-touched and out-gained Williams in each of the last two weeks"},
+        {"player": "Kyren Williams", "metrics": {"carries": 0.92, "rushing_yards": 0.92}, "basis": "Backfield share moving to Corum"},
+        {"player": "Konata Mumpfield", "metrics": {"targets": 0.88, "receptions": 0.85, "receiving_yards": 0.85}, "basis": "Chiefs allow the fewest outside-WR yards per game (~65.6) and the lowest out-wide target rate in the league"}
+      ],
+      "known_defects": [
+        "All three video sources published 2026-12-02; Loeb states on tape he recorded Tuesday evening, before Smith and Moore were ruled out Wednesday. Their conclusions assume a healthier line than Kansas City will field.",
+        "'Success rate', 'explosive run percentage' and 'zone success rate' are used by the sources without definition or attribution.",
+        "Josh Downs at 6+ yards per route run is far outside the normal range (league-elite full-season YPRR is roughly 2.5-3.0) and is almost certainly a narrow three-game, single-coverage split.",
+        "Josh Downs at 0.45 targets per route run is an extreme rate on a three-game sample against a ~0.30 elite benchmark and will regress heavily.",
+        "The Chiefs offensive line ranks cited above are full-season figures for a unit that will not take the field intact.",
+        "NFL.com's play-action figure (36.8% success allowed, lowest in the NFL) is unsourced while its other figures are credited to Next Gen Stats.",
+        "Pressure splits differ by source: 52.4%/29.8% in one, 54%/25% in another.",
+        "Loeb has the Rams conceding in-line TE targets at a bottom-12 rate while other reporting has TEs targeted at the 4th-highest rate; probably an inline-vs-all-TE definitional split, unresolved.",
+        "'Cyrus Allen', named by Loeb as the Chiefs' leading MOFO target, could not be verified as a player."
+      ],
+      "sources": [
+        {"author": "Max Loeb (Loeb's Leads)", "url": "https://www.youtube.com/watch?v=NqWpOjd2mVQ", "title": "Chiefs Offense vs Rams Defense Schematic Breakdown"},
+        {"author": "Max Loeb (Loeb's Leads)", "url": "https://www.youtube.com/watch?v=TtwVybAy7yA", "title": "Rams Offense vs Chiefs Defense Schematic Breakdown"},
+        {"author": "Max Loeb (Loeb's Leads)", "url": "https://www.youtube.com/watch?v=WdnVCD7jpKg", "title": "Chiefs vs Rams Statistical Breakdown"},
+        {"author": "Kyle Kirms (The Sauce Network)", "url": "https://www.youtube.com/watch?v=lHiUdC5EQcI", "title": "Chiefs vs Rams Thursday Week 13 NFL Picks"},
+        {"author": "Guy Boston Sports", "url": "https://www.youtube.com/watch?v=hZgs2jNIYYg", "title": "Chiefs vs Rams Thursday Night Football"},
+        {"author": "NFL.com", "url": "https://www.nfl.com/news/chiefs-vs-rams-three-must-know-storylines-for-thursday-s-week-13-prime-time-game", "title": "Three must-know storylines"},
+        {"author": "CBS Sports", "url": "https://www.cbssports.com/nfl/news/rams-vs-chiefs-prediction-how-to-watch-tnf/", "title": "Rams vs Chiefs prediction"}
+      ],
+      "method": "Video audio pulled with yt-dlp and transcribed locally with faster-whisper large-v3 (beam 5, best-of 5, temperature fallback, domain-seeded prompt). On-screen source tables captured as video frames via PyAV and read directly, which corrected two narration-derived figures and supplied the offensive-line and pass-rush rank table."
+    }
+  ]
+}

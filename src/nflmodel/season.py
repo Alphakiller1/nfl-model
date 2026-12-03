@@ -14,7 +14,7 @@ because the filter happens before the ratings solve rather than after it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -23,6 +23,7 @@ from . import (
     availability,
     efficiency,
     forecast,
+    matchup_overrides,
     matrix,
     player_props,
     preseason,
@@ -44,6 +45,60 @@ from .sources import (
 # `preseason.FORM_SEASON_WEIGHTS` asks for; loading fewer silently degrades the
 # prior instead of failing, so the number lives next to the loader.
 HISTORY_SEASONS = 3
+
+
+def _apply_override(projection):
+    """Apply any hand-entered override to one game projection.
+
+    The shift is added on top of the fitted margin and total and recorded in
+    `override_margin` / `override_total`, so subtracting them recovers exactly
+    what the matrix produced. Games with no override are returned unchanged.
+    """
+    record = matchup_overrides.lookup(
+        projection.season, projection.week, projection.home, projection.away)
+    if record is None:
+        return projection
+    changes: dict[str, object] = {
+        "override_margin": record.margin_shift,
+        "override_total": record.total_shift,
+    }
+    if projection.model_margin is not None and record.margin_shift:
+        changes["model_margin"] = projection.model_margin + record.margin_shift
+    if projection.projected_total is not None and record.total_shift:
+        changes["projected_total"] = projection.projected_total + record.total_shift
+    # Keep the scoreline consistent with the adjusted margin and total rather
+    # than leaving three numbers that no longer reconcile.
+    margin = changes.get("model_margin", projection.model_margin)
+    total = changes.get("projected_total", projection.projected_total)
+    if margin is not None and total is not None:
+        changes["projected_home_score"] = (float(total) + float(margin)) / 2.0
+        changes["projected_away_score"] = (float(total) - float(margin)) / 2.0
+    return replace(projection, **changes)
+
+
+def _apply_player_overrides(projections):
+    """Scale overridden players' metrics, recording what was applied on each row."""
+    adjusted = []
+    for row in projections:
+        record = matchup_overrides.lookup(
+            row.season, row.week,
+            row.team if row.home else row.opponent,
+            row.opponent if row.home else row.team)
+        metrics, applied = matchup_overrides.apply_to_metrics(
+            record, row.player_name, row.metrics)
+        if not applied:
+            adjusted.append(row)
+            continue
+        context = dict(row.scheme_context)
+        context["matchup_override"] = {
+            "version": matchup_overrides.OVERRIDE_VERSION,
+            "authority": matchup_overrides.OVERRIDE_AUTHORITY,
+            "fitted": False,
+            "multipliers": applied,
+            "evidence": matchup_overrides.EVIDENCE,
+        }
+        adjusted.append(replace(row, metrics=metrics, scheme_context=context))
+    return adjusted
 
 
 @dataclass(frozen=True)
@@ -406,6 +461,10 @@ def assemble(season: int | None = None, week: int | None = None) -> Slate:
         for row in games
     ]
 
+    # Hand-entered per-game adjustments, applied after the matrix has spoken so
+    # the fitted number stays recoverable (`model_margin - override_margin`).
+    # A game with no record is returned untouched.
+    projections = [_apply_override(p) for p in projections]
 
     # The prior season supplies the complete participation/coverage baseline.
     # During the season, current PBP and FTN charting join it as soon as those
@@ -443,6 +502,12 @@ def assemble(season: int | None = None, week: int | None = None) -> Slate:
         pbp_rows=scheme_pbp,
         participation_rows=scheme_participation,
         charting_rows=scheme_charting,
+    )
+    # Same quarantine as the game projections: scale only the named players of
+    # an overridden game, and stamp each adjusted row with what was applied.
+    player_result = replace(
+        player_result,
+        projections=_apply_player_overrides(player_result.projections),
     )
     odds_status = oddsapi.status_report()
     # Book coverage is measured over games still to be played: a book quotes
