@@ -95,8 +95,8 @@ def verify(path: Path) -> list[str]:
     if roster_week < week - 1:
         errors.append("active roster snapshot predates the projected week")
     elif roster_week < week:
-        # The board looks ahead once only Monday night remains; nflverse posts
-        # the new week's rosters midweek, so the prior week's is the latest.
+        # After the final game, the board advances before nflverse posts the
+        # new week's rosters midweek, so the prior week's is the latest.
         print(f"[WARN] active roster is week {roster_week} for the week {week} board")
     if not players.get("depth_chart_as_of"):
         errors.append("depth-chart timestamp is unavailable")
