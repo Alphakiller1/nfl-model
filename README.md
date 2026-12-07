@@ -102,6 +102,9 @@ Tuesday/game-day slots, hourly at :17 from 16:00-23:00 UTC Sunday, at 23:17 UTC
 Monday/Thursday, and at 00:17/01:17 UTC on the following days for late injury and
 inactive reports. Current-season source caches expire hourly. Open dashboards
 check for a newer forecast every five minutes and when brought into focus.
+The board keeps the current week's games and player projections through Monday
+Night Football (and any postponed game). It advances to the next week on the
+first rebuild after every game in the current week has a final score in nflverse.
 Tracking collection
 continues twice hourly. Both publication workflows retain pending runs in the
 same serialized queue so a collector cannot displace a full refresh.

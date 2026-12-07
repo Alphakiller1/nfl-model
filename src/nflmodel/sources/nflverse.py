@@ -488,8 +488,8 @@ def weekly_roster(season: int, *, week: int | None = None) -> list[dict]:
     if not eligible:
         return []
     # Each club's latest week, not the league's: a weekly roster lists only the
-    # clubs that played, so the board that rolls to the next week on Monday
-    # (before that week's roster exists) lost every club coming off a bye -
+    # clubs that played. Before the new week's roster is posted, selecting one
+    # league-wide week lost every club coming off a bye -
     # "player projections cover 24/28 teams playing", 2026-10-19.
     latest: dict[str, int] = {}
     for row in rows:
